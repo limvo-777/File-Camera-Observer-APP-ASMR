@@ -1,10 +1,12 @@
-*.iml
-.gradle
+# Machine-local Android and IDE state
+/.idea/
 /local.properties
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
+*.iml
+*.jks
+*.keystore
 .DS_Store
-/build
-/captures
-.externalNativeBuild
+# Generated outputs
+.gradle/
+build/
+.externalNativeBuild/
+captures/

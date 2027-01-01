@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center" android:orientation="vertical" android:padding="24dp">
+    <ImageView android:layout_width="64dp" android:layout_height="64dp"
+        android:src="@mipmap/asmr" android:contentDescription="@null" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/app_name"
+        android:textColor="@android:color/white" android:textSize="32sp" android:textStyle="bold" />
+    <TextView android:id="@+id/launch_message"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center"
+        android:textColor="@color/signal" android:text="@string/launch_caption" />
+    <Button android:id="@+id/grant_storage"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:text="@string/grant_storage"
+        android:visibility="gone" />
+</LinearLayout>
