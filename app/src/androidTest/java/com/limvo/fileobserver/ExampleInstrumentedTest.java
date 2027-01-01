@@ -1,4 +1,4 @@
-package com.sadikul.fileobserver;
+package com.limvo.fileobserver;
 
 import android.content.Context;
 import android.support.test.InstrumentationRegistry;
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getTargetContext();
 
-        assertEquals("com.sadikul.fileobserver", appContext.getPackageName());
+        assertEquals("com.limvo.fileobserver", appContext.getPackageName());
     }
 }

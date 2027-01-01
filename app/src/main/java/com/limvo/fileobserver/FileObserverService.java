@@ -1,4 +1,4 @@
-package com.sadikul.fileobserver;
+package com.limvo.fileobserver;
 
 import android.annotation.SuppressLint;
 import android.app.AppOpsManager;
@@ -155,7 +155,7 @@ public class FileObserverService extends Service {
                     strEvents.append('\n');
                 }
             }
-            if (strEvents.toString().length()!=0 && procName.length()!=0&&!procName.contains("com.sadikul.fileobserver")){
+            if (strEvents.toString().length()!=0 && procName.length()!=0&&!procName.contains("com.limvo.fileobserver")){
                 if ((event & FileObserver.DELETE_SELF) == FileObserver.DELETE_SELF) {
                     sListFileObserver.remove(this);
                 }

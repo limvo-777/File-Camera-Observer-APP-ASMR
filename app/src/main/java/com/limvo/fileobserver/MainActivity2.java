@@ -1,4 +1,4 @@
-package com.sadikul.fileobserver;
+package com.limvo.fileobserver;
 
 import android.content.Intent;
 import android.os.Build;

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:background="#fafafa"
     android:layout_height="match_parent"
-    tools:context="com.sadikul.fileobserver.Splash">
+    tools:context="com.limvo.fileobserver.Splash">
 
     <ImageView
         android:id="@+id/logo"
