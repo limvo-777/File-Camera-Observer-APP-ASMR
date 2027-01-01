@@ -1,4 +1,13 @@
 <resources>
     <string name="app_name">ASMR</string>
     <string name="observing_path">Observing Path</string>
+    <string name="launch_caption">Access Search Mobile Radar</string>
+    <string name="storage_explanation">파일 감시를 위해 저장소 읽기 및 쓰기 권한이 필요합니다. 권한 요청이 표시되지 않으면 앱 설정에서 허용해 주세요.</string>
+    <string name="grant_storage">저장소 권한 요청</string>
+    <string name="invalid_path">저장소에서 접근 가능한 파일이나 폴더를 선택해 주세요.</string>
+    <string name="pick_path">Choose</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="update">Update</string>
+    <string name="clear">Clear</string>
 </resources>

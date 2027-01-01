@@ -1,198 +1,118 @@
 package com.limvo.fileobserver;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
-import android.os.Environment;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import android.os.Environment;
+import android.support.v4.content.ContextCompat;
 import android.support.v4.content.LocalBroadcastManager;
-import android.util.Log;
+import android.support.v7.app.AppCompatActivity;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.Toast;
 
-
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public final class MainActivity extends AppCompatActivity implements View.OnClickListener {
+    private static final int PICK_PATH = 10;
+    private static final List<String> history = new ArrayList<>();
+    private static final LinkedHashSet<String> pending = new LinkedHashSet<>();
+    private final File storage = Environment.getExternalStorageDirectory();
+    private EditText field;
+    private ArrayAdapter<String> rows;
 
-    int request_code =1;
-
-    public static final List<String> list = new ArrayList<>();
-    public static final List<String> listL = new ArrayList<>();
-    String path="";
-
-
-
-    @Override
-        protected void onCreate(Bundle savedInstanceState) {
-            super.onCreate(savedInstanceState);
-            setContentView(R.layout.activity_main);
-            Intent sIntent = getIntent();
-            if (sIntent.getStringExtra("path")!=""){
-                path = sIntent.getStringExtra("path");
-            }
-            final ListView listview = (ListView)findViewById(R.id.listviewA);
-            //리스트뷰의 어댑터 지정
-            final ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, listL);
-            listview.setAdapter(adapter);
-            final EditText edittext=(EditText)findViewById(R.id.editTextPath);
-
-            LocalBroadcastManager.getInstance(this).registerReceiver(
-                    mAlertReceiver, new IntentFilter("AlertServiceFilter")
-            );
-            if (path!="")
-            {
-                edittext.setText(path);
-                //edittext 비활성화
-                edittext.setClickable(false);
-                edittext.setFocusable(false);
-            }
-            //START 버튼
-            Button button=(Button)findViewById(R.id.button);
-            button.setOnClickListener(new View.OnClickListener() {
-                @RequiresApi(api = Build.VERSION_CODES.KITKAT)
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(getApplicationContext(), FileObserverService.class);
-                    path = String.valueOf(edittext.getText());
-                    String mpath;
-                    if (path!=""){
-                        mpath = Environment.getExternalStorageDirectory() + path;
-                    }else{
-                        mpath = String.valueOf(Environment.getExternalStorageDirectory());
-                    }
-
-                    intent.putExtra("path",mpath);
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        startForegroundService(intent);
-                    }else{
-                        startService(intent);
-                    }
-                    //edittext 비활성화
-                    edittext.setClickable(false);
-                    edittext.setFocusable(false);
-
-                    listview.setAdapter(adapter);
-                    listL.add("==== LOG START ====");
-                }
-            });
-            listview.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                @Override
-                public void onItemClick(AdapterView<?> a_parent, View a_view, int a_position, long a_id) {
-                    if (list.size()!=0){
-                        HashSet<String> hlist = new HashSet<>(list);
-                        listL.addAll(hlist);
-                        list.clear();
-                    }
-                    listview.setAdapter(adapter);
-                    adapter.notifyDataSetChanged();
-                }
-            });
-            //STOP 버튼
-            Button button2=(Button)findViewById(R.id.button2);
-            button2.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    edittext.setFocusableInTouchMode (true);
-                    edittext.setFocusable(true);
-                    Intent intent = new Intent(getApplicationContext(), FileObserverService.class);
-                    stopService(intent);
-                    HashSet<String> hlist = new HashSet<>(list);
-                    listL.addAll(hlist);
-                    list.clear();
-                    listL.add("==== LOG STOP ====");
-                    listview.setAdapter(adapter);
-                    adapter.notifyDataSetChanged();
-
-                }
-            });
-
-            //CLEAR 버튼
-            Button button3=(Button)findViewById(R.id.button3);
-            button3.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    listL.clear();
-                    listL.add("==== LOG CLEAR ====");
-                    listview.setAdapter(adapter);
-                    adapter.notifyDataSetChanged();
-                }
-            });
-            //CHOOSE
-            Button btn_select=(Button)findViewById(R.id.btn_select);
-            btn_select.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent( MainActivity.this,explorer.class);
-                    startActivityForResult(intent,request_code);
-                }
-            });
-            //UPDATE
-            Button button4=(Button)findViewById(R.id.button4);
-            button4.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (list.size()!=0){
-                        HashSet<String> hlist = new HashSet<>(list);
-                        listL.addAll(hlist);
-                        list.clear();
-                    }
-                    listview.setAdapter(adapter);
-                    adapter.notifyDataSetChanged();
-                }
-            });
-
-
-
-        }
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        Intent intent = new Intent(MainActivity.this, SelectActivity.class); //지금 액티비티에서 다른 액티비티로 이동하는 인텐트 설정
-        intent.putExtra("path",path);
-        startActivity(intent);
-    }
-        @Override
-        protected void onActivityResult(int requestCode, int resultCode, Intent data){
-            if (requestCode==request_code)
-            {
-                if(resultCode==RESULT_OK){
-
-                    EditText edittext=(EditText)findViewById(R.id.editTextPath);
-                    String path = data.getStringExtra("path");
-
-                    edittext.setText(path.substring(19));
-                }
-            }
-        }
-
-    private BroadcastReceiver mAlertReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String message = intent.getStringExtra("oblog");
-
-            Log.i("oblog recieve", message);
-
-            list.add(message);
+    private final BroadcastReceiver updates = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent update) {
+            String entry = update.getStringExtra(FileObserverService.ENTRY);
+            if (entry != null) pending.add(entry);
         }
     };
 
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_main);
+        field = findViewById(R.id.editTextPath);
+        field.setText(MonitorPaths.relative(storage, getIntent().getStringExtra("path")));
+        ListView log = findViewById(R.id.listviewA);
+        rows = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, history);
+        log.setAdapter(rows);
+        log.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override public void onItemClick(AdapterView<?> parent, View row, int index, long id) {
+                refresh();
+            }
+        });
+        for (int id : new int[]{R.id.button, R.id.button2, R.id.button3, R.id.button4, R.id.btn_select}) {
+            findViewById(id).setOnClickListener(this);
+        }
+        LocalBroadcastManager.getInstance(this).registerReceiver(updates,
+                new IntentFilter(FileObserverService.UPDATE));
+    }
 
+    @Override protected void onDestroy() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(updates);
+        super.onDestroy();
+    }
+
+    private void refresh() {
+        history.addAll(pending);
+        pending.clear();
+        rows.notifyDataSetChanged();
+    }
+
+    @Override public void onClick(View view) {
+        switch (view.getId()) {
+            case R.id.btn_select:
+                startActivityForResult(new Intent(this, explorer.class), PICK_PATH);
+                break;
+            case R.id.button:
+                try {
+                    File target = MonitorPaths.resolve(storage, field.getText().toString());
+                    if (!target.exists()) throw new IOException();
+                    ContextCompat.startForegroundService(this, new Intent(this, FileObserverService.class)
+                            .putExtra("path", target.getPath()));
+                    field.setEnabled(false);
+                    rows.add("==== LOG START ====");
+                } catch (IOException invalid) {
+                    Toast.makeText(this, R.string.invalid_path, Toast.LENGTH_SHORT).show();
+                }
+                break;
+            case R.id.button2:
+                stopService(new Intent(this, FileObserverService.class));
+                field.setEnabled(true);
+                refresh();
+                rows.add("==== LOG STOP ====");
+                break;
+            case R.id.button3:
+                pending.clear();
+                rows.clear();
+                rows.add("==== LOG CLEAR ====");
+                break;
+            case R.id.button4:
+                refresh();
+                break;
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == PICK_PATH && result == RESULT_OK && data != null) {
+            field.setText(MonitorPaths.relative(storage, data.getStringExtra("path")));
+        }
+    }
+
+    @Override public void onBackPressed() {
+        startActivity(new Intent(this, SelectActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra("path", field.getText().toString()));
+        finish();
+    }
 }
-
-
-
-

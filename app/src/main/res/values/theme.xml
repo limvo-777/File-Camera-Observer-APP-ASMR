@@ -1,0 +1,27 @@
+<resources>
+    <color name="night">#102339</color>
+    <color name="paper">#F6F9FC</color>
+    <color name="signal">#61E6CA</color>
+    <color name="ring">#358E91</color>
+    <style name="MonitorTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorAccent">#087A75</item>
+        <item name="colorPrimary">#1A455A</item>
+        <item name="colorPrimaryDark">@color/night</item>
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+    <style name="LaunchTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/night</item>
+        <item name="colorAccent">@color/signal</item>
+    </style>
+    <style name="MonitorButton" parent="Widget.AppCompat.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="FileScreenTheme" parent="MonitorTheme">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>
